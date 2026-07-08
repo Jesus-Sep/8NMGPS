@@ -1,6 +1,5 @@
 /**
- * app/(tabs)/index.tsx — Pantalla principal de MIKELOCATIONS
- *
+ * app/(tabs)/index.tsx — Pantalla principal de MIKELOCATIONS *
  * Muestra un mapa con la ubicación actual y un botón para iniciar/detener
  * el rastreo en tiempo real. Cuando está activo, cada 10 metros de
  * desplazamiento envía la posición a un webhook de n8n.
@@ -8,6 +7,7 @@
  * Dependencias: expo-location, expo-task-manager, react-native-maps
  */
 
+import * as Battery from "expo-battery";
 import * as Location from "expo-location";
 import * as TaskManager from "expo-task-manager";
 import React, { useEffect, useState } from "react";
@@ -27,7 +27,7 @@ const LOCATION_TRACKING_TASK = "LOCATION_TRACKING_TASK";
 
 /** URL del webhook de n8n donde se enviarán los datos de ubicación. */
 const N8N_WEBHOOK_URL =
-  "https://mike-cardona-170526.mikecardona076.com/webhook/0fe99c00-9754-476d-8119-bdec18fa3199";
+  "http://192.168.1.210:5678/webhook-test/57bdcda1-f507-4102-83a3-157806648c40";
 
 /**
  * Tarea que Expo ejecuta en segundo plano cada vez que el GPS reporta
@@ -61,6 +61,7 @@ const sendLocationToN8n = async (
   coords: Location.LocationObjectCoords,
 ) => {
   try {
+    const batteryLevel = await Battery.getBatteryLevelAsync();
     const payload = {
       latitude: lat,
       longitude: lon,
@@ -70,6 +71,8 @@ const sendLocationToN8n = async (
       speed: coords.speed,
       heading: coords.heading,
       deviceId: "mi-celular-001",
+      battery: Math.round(batteryLevel * 100),
+      batteryLevel,
     };
 
     console.log("Enviando datos a n8n...", payload);
